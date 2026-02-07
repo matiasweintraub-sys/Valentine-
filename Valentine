@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>💘 Valentine?</title>
+  <style>
+    :root{
+      --bg1:#fff0f6;
+      --bg2:#ffe3ec;
+      --pink:#ff4d6d;
+      --pink2:#ff758f;
+      --text:#2b2d42;
+      --card:#ffffffcc;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, var(--bg2), var(--bg1) 55%, #fff 100%);
+    }
+
+    /* subtle floating background hearts */
+    .bg-heart {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      opacity: 0.18;
+      transform: rotate(45deg);
+      animation: drift linear infinite;
+      pointer-events: none;
+      filter: blur(0.2px);
+    }
+    .bg-heart::before, .bg-heart::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--pink);
+      left: 0;
+      top: 0;
+    }
+    .bg-heart::after { left: -9px; }
+    .bg-heart::before { top: -9px; }
+
+    @keyframes drift {
+      from { transform: translateY(110vh) rotate(45deg); }
+      to   { transform: translateY(-20vh) rotate(45deg); }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(720px, 92vw);
+      background: var(--card);
+      border: 1px solid #ffffffa8;
+      border-radius: 22px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.12);
+      padding: 28px 22px 26px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ribbon {
+      position: absolute;
+      inset: -120px -120px auto auto;
+      width: 220px;
+      height: 220px;
+      background: linear-gradient(135deg, #ffccd5, #ff8fab);
+      transform: rotate(25deg);
+      opacity: 0.35;
+    }
+
+    h1 {
+      margin: 8px 0 6px;
+      font-size: clamp(28px, 4.6vw, 44px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    p.sub {
+      margin: 0 0 18px;
+      font-size: clamp(14px, 2.2vw, 18px);
+      opacity: 0.85;
+    }
+
+    .decor {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      font-size: clamp(30px, 6vw, 44px);
+      margin: 6px 0 10px;
+      user-select: none;
+    }
+
+    .btn-row {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      padding: 14px 22px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+      box-shadow: 0 10px 26px rgba(0,0,0,.12);
+    }
+    button:active { transform: translateY(1px) scale(0.99); }
+
+    #yesBtn {
+      background: linear-gradient(135deg, var(--pink), var(--pink2));
+      color: white;
+    }
+    #yesBtn:hover { filter: brightness(1.03); transform: translateY(-1px); }
+
+    /* No button is absolutely positioned inside the card so it can dodge */
+    #noBtn {
+      position: absolute;
+      left: 54%;
+      top: 72%;
+      background: #ffffff;
+      color: #ff4d6d;
+      border: 2px solid #ff4d6d;
+      box-shadow: 0 10px 26px rgba(255,77,109,.18);
+    }
+
+    .tiny {
+      margin-top: 14px;
+      font-size: 13px;
+      opacity: 0.65;
+    }
+
+    /* Success screen */
+    .success {
+      display: none;
+      padding: 12px 10px 6px;
+    }
+    .success h2 {
+      margin: 8px 0 10px;
+      font-size: clamp(26px, 4.4vw, 40px);
+    }
+    .success p {
+      margin: 0 auto;
+      max-width: 52ch;
+      font-size: clamp(14px, 2.2vw, 18px);
+      opacity: 0.9;
+    }
+
+    /* Confetti canvas sits above everything */
+    #confetti {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Floating heart particles */
+    .heart {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      transform: rotate(45deg);
+      pointer-events: none;
+      z-index: 9;
+      opacity: 0.95;
+      animation: heartFloat 2.6s ease-out forwards;
+    }
+    .heart::before, .heart::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: currentColor;
+      left: 0; top: 0;
+    }
+    .heart::before { top: -7px; }
+    .heart::after { left: -7px; }
+
+    @keyframes heartFloat {
+      0%   { transform: translate(0,0) rotate(45deg) scale(1); opacity: 0.95; }
+      70%  { opacity: 0.85; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(45deg) scale(0.6); opacity: 0; }
+    }
+
+    @media (max-width: 520px) {
+      #noBtn { top: 78%; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <!-- background hearts -->
+  <script>
+    // Create drifting hearts in the background
+    const bgCount = 18;
+    for (let i = 0; i < bgCount; i++) {
+      const h = document.createElement('div');
+      h.className = 'bg-heart';
+      const left = Math.random() * 100;
+      const dur = 8 + Math.random() * 10;
+      const delay = -Math.random() * dur;
+      const size = 12 + Math.random() * 18;
+      h.style.left = left + 'vw';
+      h.style.animationDuration = dur + 's';
+      h.style.animationDelay = delay + 's';
+      h.style.width = size + 'px';
+      h.style.height = size + 'px';
+      document.body.appendChild(h);
+    }
+  </script>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="ribbon"></div>
+
+      <div id="askScreen">
+        <div class="decor">💘 🧸 🌹 💝</div>
+        <h1>Sarah do you want to be my valentine?</h1>
+        <p class="sub">Choose wisely… (one of these buttons is a little shy)</p>
+
+        <div class="btn-row">
+          <button id="yesBtn">Yes 💖</button>
+        </div>
+
+        <button id="noBtn" aria-label="No">No 😅</button>
+
+        <div class="tiny">Made with love 💌</div>
+      </div>
+
+      <div class="success" id="successScreen">
+        <div class="decor">🥰 💞 🎀 💐</div>
+        <h2>YAYYYY!! Happy Valentine’s Day, Sarah 💖</h2>
+        <p>
+          You just made my day. I’m so lucky to have you.
+          Now come claim your hug + your favorite treat 😌🍫
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- No button dodging logic ---
+    const card = document.getElementById('card');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const askScreen = document.getElementById('askScreen');
+    const successScreen = document.getElementById('successScreen');
+
+    // Put "No" somewhere safe inside the card
+    function moveNoButton() {
+      const cardRect = card.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      // padding so it doesn't go off card
+      const pad = 16;
+
+      const maxX = cardRect.width - btnRect.width - pad;
+      const maxY = cardRect.height - btnRect.height - pad;
+
+      const x = pad + Math.random() * Math.max(1, maxX - pad);
+      const y = pad + Math.random() * Math.max(1, maxY - pad);
+
+      // position relative to card
+      noBtn.style.left = x + 'px';
+      noBtn.style.top = y + 'px';
+    }
+
+    // Dodge when mouse gets close (desktop)
+    card.addEventListener('mousemove', (e) => {
+      const btn = noBtn.getBoundingClientRect();
+      const dx = e.clientX - (btn.left + btn.width / 2);
+      const dy = e.clientY - (btn.top + btn.height / 2);
+      const dist = Math.hypot(dx, dy);
+
+      // tweak the distance threshold for how "impossible" it is
+      if (dist < 120) moveNoButton();
+    });
+
+    // Dodge on touch (mobile)
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    // Also dodge if somehow hovered/focused
+    noBtn.addEventListener('mouseenter', moveNoButton);
+    noBtn.addEventListener('focus', moveNoButton);
+
+    // Start at a random position
+    window.addEventListener('load', () => setTimeout(moveNoButton, 200));
+
+    // --- Hearts burst ---
+    function heartsBurst(count = 18) {
+      for (let i = 0; i < count; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+
+        const x = window.innerWidth / 2 + (Math.random() * 160 - 80);
+        const y = window.innerHeight / 2 + (Math.random() * 80 - 40);
+
+        const dx = (Math.random() * 2 - 1) * 260;
+        const dy = - (220 + Math.random() * 260);
+
+        const colors = ['#ff4d6d', '#ff758f', '#ff8fab', '#ffb3c1', '#ff0054'];
+        heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+        heart.style.left = x + 'px';
+        heart.style.top = y + 'px';
+        heart.style.setProperty('--dx', dx + 'px');
+        heart.style.setProperty('--dy', dy + 'px');
+
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 2800);
+      }
+    }
+
+    // --- Simple confetti (canvas) ---
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let confettiPieces = [];
+    function startConfetti(durationMs = 1800) {
+      const colors = ['#ff4d6d', '#ff758f', '#ff8fab', '#ffd6e0', '#ffffff'];
+
+      confettiPieces = Array.from({ length: 180 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.3,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 10,
+        vx: (Math.random() * 2 - 1) * 2.2,
+        vy: 2.5 + Math.random() * 3.8,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() * 2 - 1) * 0.12,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      const start = performance.now();
+      function frame(t) {
+        const elapsed = t - start;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        confettiPieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+
+          // slight drift
+          p.vx += (Math.random() * 0.02 - 0.01);
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+          ctx.restore();
+        });
+
+        // remove pieces that fall off
+        confettiPieces = confettiPieces.filter(p => p.y < canvas.height + 40);
+
+        if (elapsed < durationMs || confettiPieces.length > 0) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // --- Yes click: confetti + hearts + screen change ---
+    yesBtn.addEventListener('click', () => {
+      startConfetti(2000);
+      heartsBurst(24);
+
+      // small delay for effect, then switch screen
+      setTimeout(() => {
+        askScreen.style.display = 'none';
+        successScreen.style.display = 'block';
+        heartsBurst(16);
+      }, 900);
+    });
+  </script>
+</body>
+</html>
